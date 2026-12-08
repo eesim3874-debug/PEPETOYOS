@@ -1,0 +1,38 @@
+name: Build Windows EXE
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch: # Permite ejecutarlo manualmente desde la pestaña Actions
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+    - name: Checkout del código
+      uses: actions/checkout@v4
+
+    - name: Configurar Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.10'
+
+    - name: Instalar dependencias
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r src/requirements.txt
+
+    - name: Instalar navegadores de Playwright
+      run: |
+        playwright install chromium
+
+    - name: Compilar con PyInstaller
+      run: |
+        pyinstaller pyinstaller.spec --clean --noconfirm
+
+    - name: Subir artefacto (EXE)
+      uses: actions/upload-artifact@v4
+      with:
+        name: IMEI-Checker-Windows
+        path: dist/IMEI_Checker_Colombia.exe
